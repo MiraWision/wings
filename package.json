@@ -1,0 +1,57 @@
+{
+  "name": "@mirawision/wings",
+  "version": "1.0.0",
+  "description": "Advanced state management library for TypeScript with deep merge, request lifecycle tracking, event-driven updates, and local storage caching.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "pack": "npm pack",
+    "prepublish": "npm run build",
+    "publish": "npm publish --access public"
+  },
+  "keywords": [
+    "state management",
+    "typescript",
+    "deep merge",
+    "request lifecycle",
+    "event-driven",
+    "local storage",
+    "caching",
+    "observer pattern",
+    "react",
+    "state",
+    "management",
+    "wings"
+  ],
+  "author": "Yelysei Lukin <yelysei277@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MiraWision/wings.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MiraWision/wings/issues"
+  },
+  "homepage": "https://mirawision.github.io/wings",
+  "license": "MIT",
+  "peerDependencies": {
+    "@mirawision/observer": "1.0.1"
+  },
+  "devDependencies": {
+    "@mirawision/observer": "1.0.1",
+    "@types/jest": "29.5.12",
+    "jest": "29.7.0",
+    "ts-jest": "29.1.2",
+    "typescript": "5.3.3"
+  }
+} 
