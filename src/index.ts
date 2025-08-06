@@ -4,12 +4,12 @@ type EventMessage<T> = { event: string, payload: { previousState: T, currentStat
 type EventCondition<T> = (previousState: T, currentState: T) => boolean;
 
 /**
- * Named Event Interface
+ * Event Interface
  * 
  * Defines a named event with a condition function that determines when the event should be triggered.
  * The condition function receives previous and current state and returns a boolean indicating if the event should fire.
  */
-interface NamedEvent<T> {
+interface Event<T> {
   name: string;
   condition: EventCondition<T>;
 }
@@ -169,7 +169,6 @@ interface BaseState {
  *     );
  *   }
  * 
- *   // Deep nested state updates
  *   setLoadingState() {
  *     this.setState({
  *       requests: {
@@ -184,9 +183,7 @@ interface BaseState {
  */
 class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
   protected state: T;
-  protected actions: Record<string, Function> = {};
-  protected events: Record<string, EventCondition<T>> = {};
-  protected namedEvents: Record<string, NamedEvent<T>> = {};
+  protected events: Record<string, Event<T>> = {};
   protected eventSubscriptions: EventSubscription<T>[] = [];
   protected cacheConfig: CacheConfig;
   protected cacheVersion: string = '1.0.0';
@@ -206,23 +203,6 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
   };
 
   /**
-   * Batch Request State Initialization
-   * 
-   * Creates default request states for multiple concurrent operations.
-   * Useful for initializing multiple request trackers at once.
-   * 
-   * @param requestNames - Array of request identifiers to initialize
-   * @returns RequestsState - Object containing default states for each request
-   */
-  protected createDefaultRequests(requestNames: string[]): RequestsState {
-    const requests: RequestsState = {};
-    requestNames.forEach(name => {
-      requests[name] = { ...Wing.defaultRequest };
-    });
-    return requests;
-  }
-
-  /**
    * Wing Constructor with State Initialization and Cache Configuration
    * 
    * Initializes the Wing instance with the provided state and cache configuration.
@@ -232,7 +212,7 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
    * @param initialState - The initial state for this Wing instance
    * @param cacheConfig - Optional cache configuration for local storage persistence
    */
-  constructor(initialState: T, cacheConfig?: CacheConfig) {
+  public constructor(initialState: T, cacheConfig?: CacheConfig) {
     super();
 
     // Initialize cache configuration with defaults
@@ -280,7 +260,7 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
    * @param condition - Function that determines when the event should fire
    */
   public defineEvent(eventName: string, condition: EventCondition<T>): void {
-    this.namedEvents[eventName] = {
+    this.events[eventName] = {
       name: eventName,
       condition
     };
@@ -298,7 +278,7 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
    */
   public subscribeToEvent(eventName: string, callback: (previousState: T, currentState: T) => void): () => void {
     // Check if the event is defined
-    if (!this.namedEvents[eventName]) {
+    if (!this.events[eventName]) {
       console.warn(`Event "${eventName}" is not defined. Make sure to define it first using defineEvent().`);
       return () => {}; // Return empty unsubscribe function
     }
@@ -345,8 +325,8 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
    * 
    * @returns Record<string, NamedEvent<T>> - All defined named events
    */
-  public getNamedEvents(): Record<string, NamedEvent<T>> {
-    return { ...this.namedEvents };
+  public getNamedEvents(): Record<string, Event<T>> {
+    return { ...this.events };
   }
 
   /**
@@ -376,15 +356,8 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
 
     this.notify({ event: 'UPDATE', payload: { previousState, currentState: updatedState } });
 
-    // Check legacy events
-    for (const [event, condition] of Object.entries(this.events)) {
-      if (condition(previousState, updatedState)) {
-        this.notify({ event, payload: { previousState, currentState: updatedState }});
-      }
-    }
-
     // Check named events and notify subscribers
-    for (const [eventName, namedEvent] of Object.entries(this.namedEvents)) {
+    for (const [eventName, namedEvent] of Object.entries(this.events)) {
       if (namedEvent.condition(previousState, updatedState)) {
         // Notify all subscribers for this event
         this.eventSubscriptions
@@ -704,30 +677,6 @@ class Wing<T extends BaseState> extends Observer<EventMessage<T>> {
   getState(): T {
     return this.state;
   }
-
-  /**
-   * Actions Getter
-   * 
-   * Returns all registered actions for this Wing instance.
-   * Useful for debugging and action introspection.
-   * 
-   * @returns Record<string, Function> - All registered actions
-   */
-  getActions() {
-    return this.actions;
-  }
-
-  /**
-   * Events Getter
-   * 
-   * Returns all registered events and their conditions for this Wing instance.
-   * Useful for debugging and event introspection.
-   * 
-   * @returns Record<string, EventCondition<T>> - All registered events
-   */
-  getEvents() {
-    return this.events;
-  }
 }
 
-export { Wing, EventMessage, EventCondition, NamedEvent, EventSubscription, RequestState, RequestsState, BaseState, CacheConfig };
+export { Wing, EventMessage, EventCondition, Event as NamedEvent, EventSubscription, RequestState, RequestsState, BaseState, CacheConfig };
